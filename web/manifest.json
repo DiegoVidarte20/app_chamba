@@ -1,11 +1,11 @@
 {
-    "name": "app_chamba",
-    "short_name": "app_chamba",
+    "name": "CHAMBA Pro",
+    "short_name": "CHAMBA Pro",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "App para técnicos de CHAMBA",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
