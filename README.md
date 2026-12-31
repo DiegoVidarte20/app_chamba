@@ -57,4 +57,4 @@ cambia en su provider. Las pantallas no se tocan.
 - [ ] La clave del usuario secundario SOL debe viajar por HTTPS y guardarse cifrada en el servidor.
 - [ ] Abrir "Términos para técnicos" cuando exista el texto legal.
 - [ ] Permiso de INTERNET en el manifest de Android al conectar la API.
-- [ ] Firma propia para el release de Android (hoy usa la de debug).
+- [x] Firma propia para el release de Android: se publica con GitHub Actions (Release APK).
