@@ -13,6 +13,7 @@ import '../../../core/utils/format.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/app_icon_box.dart';
 import '../../../core/widgets/app_link.dart';
 import '../../../core/widgets/app_list.dart';
 import '../../../core/widgets/app_progress_bar.dart';
@@ -20,6 +21,7 @@ import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/app_snack.dart';
 import '../../../core/widgets/app_tag.dart';
 import '../../../core/widgets/app_toggles.dart';
+import '../../../core/widgets/icon_note.dart';
 import '../../../core/widgets/photo_grid.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../domain/profile_repository.dart';
@@ -105,10 +107,7 @@ class _Profile extends ConsumerWidget {
   Widget _elite() => AppCard(
     spacing: 8,
     children: [
-      Text(
-        'Camino a Élite',
-        style: AppText.body(14, weight: FontWeight.w700),
-      ),
+      const _CardTitle(AppIcons.barras, 'Camino a Élite'),
       AppProgressBar(profile.eliteProgress),
       Text(
         'Más de 50 trabajos y puntaje de confiabilidad mayor a 95: recargo '
@@ -120,24 +119,31 @@ class _Profile extends ConsumerWidget {
 
   Widget _account(BuildContext context, WidgetRef ref) {
     final reviewing = profile.identityInReview || profile.culInReview;
-    final (icon, color, detail) = profile.accessRevoked
+    final (icon, color, background, detail) = profile.accessRevoked
         ? (
             AppIcons.alerta,
             AppColors.error,
+            AppColors.errorSoft,
             'Acceso revocado · no recibes trabajos',
           )
         : reviewing
-        ? (AppIcons.clock, AppColors.warning, 'Revisando lo que enviaste')
+        ? (
+            AppIcons.clock,
+            AppColors.warning,
+            AppColors.warningSoft,
+            'Revisando lo que enviaste',
+          )
         : (
-            AppIcons.check,
+            AppIcons.shield,
             AppColors.success,
+            AppColors.successSoft,
             'Todo en regla · 6 de 6 · Nuevo RUS',
           );
 
     return AppListCard(
       children: [
         AppListRow(
-          leading: AppIcon(icon, size: 18, color: color),
+          leading: AppIconBox(icon, color: color, background: background),
           title: 'Documentos y SUNAT',
           detail: detail,
           trailing: const AppIcon(
@@ -148,7 +154,7 @@ class _Profile extends ConsumerWidget {
           onTap: () => context.push(AppRoutes.documents),
         ),
         AppListRow(
-          leading: const AppIcon(AppIcons.banco, size: 18),
+          leading: const AppIconBox(AppIcons.banco),
           title: 'Cuenta para liquidaciones',
           detail: '${profile.account.short} · sin cargo por transferencia',
           trailing: Text(
@@ -165,14 +171,14 @@ class _Profile extends ConsumerWidget {
           child: InkWell(
             onTap: () => _logOut(context, ref),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
               child: Row(
                 spacing: 12,
                 children: [
-                  const AppIcon(
+                  const AppIconBox(
                     AppIcons.salir,
-                    size: 18,
                     color: AppColors.error,
+                    background: AppColors.errorSoft,
                   ),
                   Expanded(
                     child: Text(
@@ -229,12 +235,14 @@ class _Top extends StatelessWidget {
                 '★ ${profile.rating} · ${profile.jobs} trabajos',
                 style: AppText.note,
               ),
-              Text(
+              IconNote(
                 [
                   for (final trade in profile.trades) trade.label,
                   profile.zones.first,
                 ].join(' · '),
-                style: AppText.note,
+                icon: AppIcons.pin,
+                iconSize: 15,
+                spacing: 4,
               ),
             ],
           ),
@@ -275,20 +283,24 @@ class _Gallery extends ConsumerWidget {
     return AppCard(
       spacing: 8,
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: Text(
-                'Mi galería',
-                style: AppText.body(14, weight: FontWeight.w700),
+        _CardTitle(
+          AppIcons.cam,
+          'Mi galería',
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              const AppIcon(
+                AppIcons.check,
+                size: 14,
+                color: AppColors.success,
               ),
-            ),
-            Text(
-              '${profile.verifiedWorks} verificados',
-              style: AppText.caption,
-            ),
-          ],
+              Text(
+                '${profile.verifiedWorks} verificados',
+                style: AppText.caption,
+              ),
+            ],
+          ),
         ),
         Text(
           'Se agregan solas cuando el cliente lo permite.',
@@ -308,6 +320,13 @@ class _Gallery extends ConsumerWidget {
               Row(
                 spacing: 8,
                 children: [
+                  AppIcon(
+                    AppIcons.ojo,
+                    size: 16,
+                    color: work.visible
+                        ? AppColors.text
+                        : AppColors.textSecondary.withValues(alpha: 0.4),
+                  ),
                   Expanded(
                     child: Text(
                       work.title,
@@ -324,6 +343,35 @@ class _Gallery extends ConsumerWidget {
               ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// Título de una tarjeta con su ícono delante.
+class _CardTitle extends StatelessWidget {
+  const _CardTitle(this.icon, this.title, {this.trailing});
+
+  final AppIcons icon;
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: 10,
+      children: [
+        AppIconBox(
+          icon,
+          size: 32,
+          iconSize: 17,
+          color: AppColors.accent,
+          background: AppColors.accentSoft,
+        ),
+        Expanded(
+          child: Text(title, style: AppText.body(14, weight: FontWeight.w700)),
+        ),
+        ?trailing,
       ],
     );
   }
@@ -358,6 +406,14 @@ class _NoticeCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 10,
               children: [
+                // El mismo ícono de la pestaña que abre.
+                AppIconBox(
+                  switch (notice.target) {
+                    NoticeTarget.jobs => AppIcons.trabajos,
+                    NoticeTarget.earnings => AppIcons.wallet,
+                  },
+                  background: notice.read ? AppColors.soft : AppColors.card,
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
